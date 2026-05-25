@@ -15,9 +15,15 @@
 
     $displaySkills = ($skills ?? collect())->isNotEmpty() ? $skills : $fallbackSkills;
 
-    $diagramFilePath = public_path('images/diagrams/portfolio-erd.png');
-    $diagramUrl = file_exists($diagramFilePath)
+    $erdFilePath = public_path('images/diagrams/portfolio-erd.png');
+    $flowchartFilePath = public_path('images/diagrams/meal-plan-flowchart.png');
+
+    $erdUrl = file_exists($erdFilePath)
         ? asset('images/diagrams/portfolio-erd.png')
+        : null;
+
+    $flowchartUrl = file_exists($flowchartFilePath)
+        ? asset('images/diagrams/meal-plan-flowchart.png')
         : null;
 @endphp
 
@@ -38,9 +44,9 @@
 
     .planning-grid {
         display: grid;
-        grid-template-columns: .86fr 1.14fr;
+        grid-template-columns: .76fr 1.24fr;
         gap: 24px;
-        align-items: stretch;
+        align-items: start;
     }
 
     .planning-info {
@@ -96,6 +102,11 @@
         flex: 0 0 auto;
     }
 
+    .diagram-stack {
+        display: grid;
+        gap: 18px;
+    }
+
     .diagram-box {
         padding: 16px;
         border-radius: 24px;
@@ -103,23 +114,59 @@
         border: 1px solid rgba(227, 234, 245, .98);
         box-shadow: 0 10px 24px rgba(16, 24, 40, .05);
         overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
     }
 
-    .diagram-box img {
+    .diagram-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .diagram-title h4 {
+        margin: 0;
+        font-size: 17px;
+        line-height: 1.25;
+    }
+
+    .diagram-badge {
+        padding: 7px 10px;
+        border-radius: 99px;
+        color: var(--primary);
+        background: var(--primary-soft);
+        font-size: 11px;
+        font-weight: 950;
+        white-space: nowrap;
+    }
+
+    .diagram-frame {
         width: 100%;
-        max-height: 720px;
-        object-fit: contain;
-        display: block;
+        padding: 14px;
         border-radius: 18px;
         background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        overflow-x: auto;
+    }
+
+    .diagram-frame img {
+        width: 100%;
+        height: auto;
+        max-height: 640px;
+        object-fit: contain;
+        display: block;
+        border-radius: 14px;
+        background: #ffffff;
+    }
+
+    .diagram-frame-flowchart img {
+        min-width: 760px;
+        max-height: 220px;
     }
 
     .diagram-empty {
         width: 100%;
-        min-height: 360px;
+        min-height: 260px;
         padding: 28px;
         border-radius: 18px;
         background: #f8fafc;
@@ -129,6 +176,16 @@
         place-items: center;
         text-align: center;
         font-weight: 800;
+    }
+
+    .diagram-empty code {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 6px 9px;
+        border-radius: 8px;
+        background: #eaf1ff;
+        color: #2457d6;
+        font-size: 12px;
     }
 
     @media (max-width: 1020px) {
@@ -397,12 +454,12 @@
                         <div class="planning-info">
                             <div class="eyebrow">Rencana Perancangan</div>
 
-                            <h3>ERD Project Meal Plan</h3>
+                            <h3>ERD & Flowchart Project Meal Plan</h3>
 
                             <p>
-                                Diagram ini menjelaskan rancangan database pada project Meal Plan.
-                                ERD menampilkan relasi antara users, foods, ingredients, meal plans,
-                                meal plan items, shopping list items, dan food categories.
+                                Diagram ini menjelaskan rancangan database dan alur sistem pada project Meal Plan.
+                                ERD menampilkan relasi tabel utama, sedangkan flowchart menjelaskan proses user
+                                dari membuka website sampai melihat jadwal meal plan.
                             </p>
 
                             <div class="planning-points">
@@ -423,28 +480,63 @@
 
                                 <div class="planning-point">
                                     <span>4</span>
-                                    Shopping list items menyimpan kebutuhan belanja dari meal plan.
+                                    Flowchart menjelaskan alur register/login, pilih meal plan, input tanggal, pilih makanan, input porsi, simpan, dan lihat jadwal.
                                 </div>
                             </div>
                         </div>
 
-                        <div class="diagram-box">
-                            @if ($diagramUrl)
-                                <img
-                                    src="{{ $diagramUrl }}?v={{ time() }}"
-                                    alt="ERD Project Meal Plan"
-                                >
-                            @else
-                                <div class="diagram-empty">
-                                    <div>
-                                        ERD PNG belum ditemukan.
-                                        <br>
-                                        Simpan file ke:
-                                        <br>
-                                        <code>src/public/images/diagrams/portfolio-erd.png</code>
-                                    </div>
+                        <div class="diagram-stack">
+                            <div class="diagram-box">
+                                <div class="diagram-title">
+                                    <h4>ERD Project Meal Plan</h4>
+                                    <span class="diagram-badge">ERD</span>
                                 </div>
-                            @endif
+
+                                <div class="diagram-frame">
+                                    @if ($erdUrl)
+                                        <img
+                                            src="{{ $erdUrl }}?v={{ time() }}"
+                                            alt="ERD Project Meal Plan"
+                                        >
+                                    @else
+                                        <div class="diagram-empty">
+                                            <div>
+                                                ERD PNG belum ditemukan.
+                                                <br>
+                                                Simpan file ke:
+                                                <br>
+                                                <code>src/public/images/diagrams/portfolio-erd.png</code>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="diagram-box">
+                                <div class="diagram-title">
+                                    <h4>Flowchart Sistem Meal Plan</h4>
+                                    <span class="diagram-badge">Flowchart</span>
+                                </div>
+
+                                <div class="diagram-frame diagram-frame-flowchart">
+                                    @if ($flowchartUrl)
+                                        <img
+                                            src="{{ $flowchartUrl }}?v={{ time() }}"
+                                            alt="Flowchart Sistem Meal Plan"
+                                        >
+                                    @else
+                                        <div class="diagram-empty">
+                                            <div>
+                                                Flowchart PNG belum ditemukan.
+                                                <br>
+                                                Simpan file ke:
+                                                <br>
+                                                <code>src/public/images/diagrams/meal-plan-flowchart.png</code>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
