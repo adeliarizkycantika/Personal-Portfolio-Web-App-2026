@@ -88,37 +88,82 @@ class ProjectResource extends Resource
                     ])
                     ->columns(2),
 
-                Forms\Components\Section::make('Rencana Perancangan Diagram PNG')
-                    ->description('Upload ERD atau Flowchart dalam format PNG agar langsung tampil di halaman detail project.')
+                Forms\Components\Section::make('Gambar Project')
+                    ->description('Upload gambar thumbnail project langsung dari komputer. Tidak perlu link URL.')
+                    ->schema([
+                        Forms\Components\FileUpload::make('project_image')
+                            ->label('Upload Gambar Project')
+                            ->image()
+                            ->disk('public')
+                            ->directory('project-images')
+                            ->visibility('public')
+                            ->acceptedFileTypes([
+                                'image/png',
+                                'image/jpg',
+                                'image/jpeg',
+                                'image/webp',
+                            ])
+                            ->maxSize(4096)
+                            ->imagePreviewHeight('260')
+                            ->downloadable()
+                            ->openable()
+                            ->helperText('Format PNG, JPG, JPEG, atau WEBP. Maksimal 4MB.')
+                            ->columnSpanFull(),
+                    ]),
+
+                Forms\Components\Section::make('Rencana Perancangan Diagram')
+                    ->description('Upload ERD dan Flowchart dalam bentuk gambar agar langsung tampil di website.')
                     ->schema([
                         Forms\Components\TextInput::make('diagram_title')
                             ->label('Judul Diagram')
-                            ->placeholder('Contoh: ERD Website Portofolio Personal')
-                            ->maxLength(255),
+                            ->placeholder('Contoh: ERD & Flowchart Project Meal Plan')
+                            ->maxLength(255)
+                            ->columnSpanFull(),
 
-                        Forms\Components\FileUpload::make('diagram_png')
-                            ->label('Upload Diagram PNG')
+                        Forms\Components\FileUpload::make('erd_image')
+                            ->label('Upload ERD')
                             ->image()
                             ->disk('public')
                             ->directory('project-diagrams')
                             ->visibility('public')
                             ->acceptedFileTypes([
                                 'image/png',
+                                'image/jpg',
+                                'image/jpeg',
+                                'image/webp',
                             ])
                             ->maxSize(4096)
                             ->imagePreviewHeight('260')
                             ->downloadable()
                             ->openable()
-                            ->helperText('Upload file diagram format PNG. Maksimal 4MB.')
+                            ->helperText('Upload gambar ERD. Format PNG, JPG, JPEG, atau WEBP. Maksimal 4MB.')
+                            ->columnSpanFull(),
+
+                        Forms\Components\FileUpload::make('flowchart_image')
+                            ->label('Upload Flowchart')
+                            ->image()
+                            ->disk('public')
+                            ->directory('project-diagrams')
+                            ->visibility('public')
+                            ->acceptedFileTypes([
+                                'image/png',
+                                'image/jpg',
+                                'image/jpeg',
+                                'image/webp',
+                            ])
+                            ->maxSize(4096)
+                            ->imagePreviewHeight('220')
+                            ->downloadable()
+                            ->openable()
+                            ->helperText('Upload gambar flowchart. Format PNG, JPG, JPEG, atau WEBP. Maksimal 4MB.')
                             ->columnSpanFull(),
 
                         Forms\Components\Textarea::make('diagram_notes')
                             ->label('Keterangan Diagram')
-                            ->placeholder('Jelaskan isi diagram secara singkat.')
+                            ->placeholder('Jelaskan isi ERD dan Flowchart secara singkat.')
                             ->rows(5)
                             ->columnSpanFull(),
-                    ])
-                    ->columns(2),
+                    ]),
 
                 Forms\Components\Section::make('Progress')
                     ->schema([
@@ -154,17 +199,12 @@ class ProjectResource extends Resource
                     ])
                     ->columns(4),
 
-                Forms\Components\Section::make('Tech Stack & Link')
+                Forms\Components\Section::make('Tech Stack & Link Project')
                     ->schema([
                         Forms\Components\TagsInput::make('tech_stack')
                             ->label('Tech Stack')
                             ->placeholder('Laravel')
                             ->columnSpanFull(),
-
-                        Forms\Components\TextInput::make('image_url')
-                            ->label('Image URL')
-                            ->url()
-                            ->maxLength(255),
 
                         Forms\Components\TextInput::make('demo_url')
                             ->label('Demo URL')
@@ -176,7 +216,7 @@ class ProjectResource extends Resource
                             ->url()
                             ->maxLength(255),
                     ])
-                    ->columns(3),
+                    ->columns(2),
 
                 Forms\Components\Section::make('Tanggal')
                     ->schema([
@@ -195,6 +235,11 @@ class ProjectResource extends Resource
         return $table
             ->defaultSort('sort_order')
             ->columns([
+                Tables\Columns\ImageColumn::make('project_image')
+                    ->label('Gambar')
+                    ->disk('public')
+                    ->square(),
+
                 Tables\Columns\TextColumn::make('title')
                     ->label('Project')
                     ->searchable()
@@ -216,11 +261,6 @@ class ProjectResource extends Resource
                         default => 'gray',
                     }),
 
-                Tables\Columns\IconColumn::make('diagram_png')
-                    ->label('Diagram PNG')
-                    ->boolean()
-                    ->getStateUsing(fn (Project $record): bool => filled($record->diagram_png)),
-
                 Tables\Columns\TextColumn::make('progress')
                     ->label('Progress')
                     ->suffix('%')
@@ -229,6 +269,16 @@ class ProjectResource extends Resource
                 Tables\Columns\IconColumn::make('featured')
                     ->label('Featured')
                     ->boolean(),
+
+                Tables\Columns\IconColumn::make('erd_image')
+                    ->label('ERD')
+                    ->boolean()
+                    ->getStateUsing(fn (Project $record): bool => filled($record->erd_image)),
+
+                Tables\Columns\IconColumn::make('flowchart_image')
+                    ->label('Flowchart')
+                    ->boolean()
+                    ->getStateUsing(fn (Project $record): bool => filled($record->flowchart_image)),
 
                 Tables\Columns\TextColumn::make('sort_order')
                     ->label('Urutan')

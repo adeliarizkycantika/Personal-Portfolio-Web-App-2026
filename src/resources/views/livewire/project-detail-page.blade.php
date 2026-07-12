@@ -17,19 +17,21 @@
                         {{ $project->summary }}
                     </p>
 
-                    <div class="project-thumb" style="height: 330px; border-radius: 22px; margin: 28px 0;">
-                        @if ($project->image_url)
-                            <img src="{{ $project->image_url }}" alt="{{ $project->title }}">
+                    <div class="project-thumb" style="height: 340px; border-radius: 22px; margin: 28px 0;">
+                        @if ($project->project_image_url)
+                            <img src="{{ $project->project_image_url }}" alt="{{ $project->title }}">
                         @else
                             <div class="project-thumb-fallback">
                                 <strong style="font-size: 24px;">{{ $project->title }}</strong>
 
                                 <div class="mock-dashboard" style="min-height: 210px;">
                                     <div class="mock-side"></div>
+
                                     <div class="mock-main">
                                         <div class="mock-line"></div>
                                         <div class="mock-line"></div>
                                         <div class="mock-line"></div>
+
                                         <div class="mock-cards">
                                             <div class="mock-card" style="height: 70px;"></div>
                                             <div class="mock-card" style="height: 70px;"></div>
@@ -60,74 +62,78 @@
                         @endforelse
                     </div>
 
-                    <div style="margin-top: 34px;">
-                        <div class="eyebrow">
-                            Rencana Perancangan
-                        </div>
+                    <div style="margin-top: 36px;">
+                        <div class="eyebrow">Rencana Perancangan</div>
 
                         <h2 style="margin: 12px 0 10px;">
-                            {{ $project->diagram_title ?: 'ERD / Flowchart Sistem' }}
+                            {{ $project->diagram_title ?: 'ERD & Flowchart Sistem' }}
                         </h2>
 
                         <p style="color: var(--muted); margin-top: 0;">
-                            Bagian ini menampilkan rancangan awal sistem berupa gambar diagram PNG
-                            agar struktur dan alur project dapat dipahami secara visual.
+                            Bagian ini menampilkan rancangan awal sistem berupa ERD dan Flowchart
+                            supaya struktur database dan alur sistem mudah dipahami.
                         </p>
 
-                        @if ($project->diagram_png_url)
-                            <div style="
-                                margin-top: 20px;
-                                padding: 16px;
-                                border-radius: 24px;
-                                background: #ffffff;
-                                border: 1px solid rgba(227, 234, 245, .98);
-                                box-shadow: 0 12px 30px rgba(16, 24, 40, .07);
-                            ">
-                                <a href="{{ $project->diagram_png_url }}" target="_blank" title="Buka diagram">
-                                    <img
-                                        src="{{ $project->diagram_png_url }}"
-                                        alt="{{ $project->diagram_title ?: 'Diagram Project' }}"
-                                        style="
-                                            width: 100%;
-                                            max-height: 720px;
-                                            object-fit: contain;
-                                            display: block;
-                                            border-radius: 18px;
-                                            background: #f8fafc;
-                                        "
-                                    >
-                                </a>
-                            </div>
-                        @else
-                            <div style="
-                                margin-top: 20px;
-                                padding: 28px;
-                                border-radius: 22px;
-                                background: #f8fafc;
-                                border: 1px dashed #cbd5e1;
-                                color: var(--muted);
-                                text-align: center;
-                            ">
-                                <strong>Diagram PNG belum tersedia.</strong>
-                                <br>
-                                Upload gambar diagram dari Filament Admin Panel pada menu Projects.
-                            </div>
-                        @endif
+                        <div class="diagram-stack" style="margin-top: 20px;">
+                            <div class="diagram-box">
+                                <div class="diagram-title">
+                                    <h4>ERD Project</h4>
+                                    <span class="diagram-badge">ERD</span>
+                                </div>
 
-                        @if ($project->diagram_notes)
+                                <div class="diagram-frame">
+                                    @if ($project->erd_image_url)
+                                        <img src="{{ $project->erd_image_url }}?v={{ time() }}" alt="ERD {{ $project->title }}">
+                                    @elseif ($project->diagram_png_url)
+                                        <img src="{{ $project->diagram_png_url }}?v={{ time() }}" alt="Diagram {{ $project->title }}">
+                                    @else
+                                        <div class="diagram-empty">
+                                            <div>
+                                                ERD belum tersedia.
+                                                <br>
+                                                Upload ERD dari Filament Admin Panel.
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="diagram-box">
+                                <div class="diagram-title">
+                                    <h4>Flowchart Sistem</h4>
+                                    <span class="diagram-badge">Flowchart</span>
+                                </div>
+
+                                <div class="diagram-frame diagram-frame-flowchart">
+                                    @if ($project->flowchart_image_url)
+                                        <img src="{{ $project->flowchart_image_url }}?v={{ time() }}" alt="Flowchart {{ $project->title }}">
+                                    @else
+                                        <div class="diagram-empty">
+                                            <div>
+                                                Flowchart belum tersedia.
+                                                <br>
+                                                Upload Flowchart dari Filament Admin Panel.
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+
+                        @if ($project->diagram_notes || $project->diagram_description)
                             <div style="
                                 margin-top: 18px;
                                 padding: 20px;
                                 border-radius: 20px;
                                 background: #f8fafc;
-                                border: 1px solid rgba(227, 234, 245, .98);
+                                border: 1px solid rgba(220, 230, 245, .96);
                             ">
                                 <strong style="display: block; margin-bottom: 8px;">
                                     Keterangan Diagram
                                 </strong>
 
                                 <p style="color: var(--muted); margin: 0;">
-                                    {!! nl2br(e($project->diagram_notes)) !!}
+                                    {!! nl2br(e($project->diagram_notes ?? $project->diagram_description)) !!}
                                 </p>
                             </div>
                         @endif
@@ -137,6 +143,7 @@
                 <aside class="detail-meta">
                     <div class="meta-box">
                         <strong>Status</strong>
+
                         <span class="status status-{{ $project->status }}">
                             {{ $project->status_label }}
                         </span>
@@ -155,21 +162,8 @@
                     </div>
 
                     <div class="meta-box">
-                        <strong>Diagram PNG</strong>
-
-                        @if ($project->diagram_png_url)
-                            <span style="color: #15803d; font-weight: 800;">
-                                Sudah tersedia
-                            </span>
-                        @else
-                            <span style="color: var(--muted);">
-                                Belum tersedia
-                            </span>
-                        @endif
-                    </div>
-
-                    <div class="meta-box">
                         <strong>Tanggal Mulai</strong>
+
                         <span style="color: var(--muted);">
                             {{ $project->started_at ? $project->started_at->format('d M Y') : '-' }}
                         </span>
@@ -177,6 +171,7 @@
 
                     <div class="meta-box">
                         <strong>Tanggal Selesai</strong>
+
                         <span style="color: var(--muted);">
                             {{ $project->finished_at ? $project->finished_at->format('d M Y') : '-' }}
                         </span>

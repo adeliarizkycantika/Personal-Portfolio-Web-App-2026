@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Project extends Model
@@ -14,11 +13,16 @@ class Project extends Model
         'summary',
         'description',
 
+        'image_url',
+        'project_image',
+
         'diagram_type',
         'diagram_image',
         'diagram_description',
 
         'diagram_title',
+        'erd_image',
+        'flowchart_image',
         'diagram_png',
         'diagram_notes',
 
@@ -27,7 +31,6 @@ class Project extends Model
         'progress',
         'featured',
         'sort_order',
-        'image_url',
         'demo_url',
         'repository_url',
         'started_at',
@@ -60,16 +63,49 @@ class Project extends Model
         };
     }
 
+    public function getProjectImageUrlAttribute(): ?string
+    {
+        return $this->resolveImageUrl(
+            uploadedPath: $this->project_image,
+            fallbackPath: $this->image_url,
+        );
+    }
+
+    public function getErdImageUrlAttribute(): ?string
+    {
+        return $this->resolveImageUrl(
+            uploadedPath: $this->erd_image,
+            fallbackPath: $this->diagram_png ?? $this->diagram_image,
+        );
+    }
+
+    public function getFlowchartImageUrlAttribute(): ?string
+    {
+        return $this->resolveImageUrl(
+            uploadedPath: $this->flowchart_image,
+        );
+    }
+
     public function getDiagramPngUrlAttribute(): ?string
     {
-        if (blank($this->diagram_png)) {
+        return $this->resolveImageUrl(
+            uploadedPath: $this->diagram_png,
+            fallbackPath: $this->diagram_image,
+        );
+    }
+
+    private function resolveImageUrl(?string $uploadedPath = null, ?string $fallbackPath = null): ?string
+    {
+        $path = $uploadedPath ?: $fallbackPath;
+
+        if (blank($path)) {
             return null;
         }
 
-        if (Str::startsWith($this->diagram_png, ['http://', 'https://'])) {
-            return $this->diagram_png;
+        if (Str::startsWith($path, ['http://', 'https://', '/'])) {
+            return $path;
         }
 
-        return Storage::disk('public')->url($this->diagram_png);
+        return asset('storage/' . ltrim($path, '/'));
     }
 }

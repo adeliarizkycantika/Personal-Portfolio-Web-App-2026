@@ -55,10 +55,10 @@ class ProfileResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\Section::make('Informasi Utama')
+                Forms\Components\Section::make('Informasi Personal')
                     ->schema([
                         Forms\Components\TextInput::make('name')
-                            ->label('Nama')
+                            ->label('Nama Lengkap')
                             ->required()
                             ->maxLength(255),
 
@@ -70,45 +70,66 @@ class ProfileResource extends Resource
                         Forms\Components\Textarea::make('bio')
                             ->label('Bio Singkat')
                             ->required()
-                            ->rows(6)
+                            ->rows(5)
                             ->columnSpanFull(),
-                    ])
-                    ->columns(2),
 
-                Forms\Components\Section::make('Kontak')
-                    ->schema([
                         Forms\Components\TextInput::make('email')
                             ->label('Email')
                             ->email()
+                            ->required()
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('phone')
-                            ->label('Telepon')
+                            ->label('Nomor Telepon')
+                            ->tel()
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('location')
                             ->label('Lokasi')
                             ->maxLength(255),
                     ])
-                    ->columns(3),
+                    ->columns(2),
 
-                Forms\Components\Section::make('Social Media')
+                Forms\Components\Section::make('Foto Profile')
+                    ->description('Upload foto langsung dari komputer. Format PNG, JPG, JPEG, atau WEBP.')
                     ->schema([
-                        Forms\Components\TextInput::make('avatar_url')
-                            ->label('Avatar URL')
-                            ->url()
-                            ->maxLength(255),
+                        Forms\Components\FileUpload::make('avatar_image')
+                            ->label('Upload Foto Profile')
+                            ->image()
+                            ->disk('public')
+                            ->directory('profile-images')
+                            ->visibility('public')
+                            ->acceptedFileTypes([
+                                'image/png',
+                                'image/jpg',
+                                'image/jpeg',
+                                'image/webp',
+                            ])
+                            ->maxSize(4096)
+                            ->imagePreviewHeight('260')
+                            ->downloadable()
+                            ->openable()
+                            ->helperText('Gunakan foto PNG, JPG, JPEG, atau WEBP. Maksimal 4MB.')
+                            ->columnSpanFull(),
+                    ]),
 
+                Forms\Components\Section::make('Social Links')
+                    ->schema([
                         Forms\Components\TextInput::make('github_url')
-                            ->label('GitHub URL')
+                            ->label('GitHub')
                             ->url()
                             ->maxLength(255),
 
                         Forms\Components\TextInput::make('website_url')
-                            ->label('Instagram URL')
-                            ->helperText('Isi dengan link Instagram, contoh: https://instagram.com/username')
+                            ->label('Instagram')
                             ->url()
                             ->maxLength(255),
+
+                        Forms\Components\TextInput::make('linkedin_url')
+                            ->label('LinkedIn')
+                            ->url()
+                            ->maxLength(255)
+                            ->helperText('Opsional. Kalau tidak dipakai boleh dikosongkan.'),
                     ])
                     ->columns(3),
             ]);
@@ -118,6 +139,11 @@ class ProfileResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\ImageColumn::make('avatar_image')
+                    ->label('Foto')
+                    ->disk('public')
+                    ->circular(),
+
                 Tables\Columns\TextColumn::make('name')
                     ->label('Nama')
                     ->searchable()
@@ -125,7 +151,6 @@ class ProfileResource extends Resource
 
                 Tables\Columns\TextColumn::make('headline')
                     ->label('Headline')
-                    ->limit(40)
                     ->searchable(),
 
                 Tables\Columns\TextColumn::make('email')
@@ -133,13 +158,10 @@ class ProfileResource extends Resource
                     ->searchable(),
 
                 Tables\Columns\TextColumn::make('phone')
-                    ->label('Telepon')
-                    ->searchable(),
+                    ->label('Telepon'),
 
-                Tables\Columns\TextColumn::make('website_url')
-                    ->label('Instagram')
-                    ->limit(35)
-                    ->searchable(),
+                Tables\Columns\TextColumn::make('location')
+                    ->label('Lokasi'),
 
                 Tables\Columns\TextColumn::make('updated_at')
                     ->label('Update Terakhir')
@@ -148,6 +170,7 @@ class ProfileResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+
                 Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
